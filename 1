@@ -1,0 +1,41 @@
+import pandas as pd
+df=pd.read_csv("DAV.csv")
+df.head()
+
+df.describe()
+
+df.info()
+
+display(df)
+
+missing_occupation=df['OCCUPATION'].isnull().sum()
+missing_satisfaction=df['SATISFACTION_LEVEL'].isnull().sum()
+print(f"Number of missing values in 'Occupation' column : {missing_occupation}")
+print(f"Number of missing values in 'SATISFACTION_LEVEL' column : {missing_satisfaction}")
+
+filled_occupation=df['OCCUPATION'].notnull().sum()
+filled_satisfaction=df['SATISFACTION_LEVEL'].notnull().sum()
+print(f"Number of missing values in 'Occupation' column : {filled_occupation}")
+print(f"Number of missing values in 'SATISFACTION_LEVEL' column : {filled_satisfaction}")
+
+df['OCCUPATION'].fillna(df['OCCUPATION'].mode()[0],inplace=True)
+display(df)
+
+df['SATISFACTION_LEVEL'].fillna(df['SATISFACTION_LEVEL'].median(),inplace=True)
+display(df)
+
+df['SATISFACTION_Binary']=df['SATISFACTION_LEVEL'].apply(lambda x:'HIGH' if x>0.7 else 'LOW')
+df
+
+purchase_map={'LOW':0,'MEDIUM':1,'HIGH':2}
+df['PURCHASE_Numeric']=df['PURCHASE_HISTORY'].map(purchase_map)
+df
+
+q1=df['INCOME'].quantile(0.25)
+q2=df['INCOME'].quantile(0.75)
+IQR=q2-q1
+lower_bound=q1-1.5*IQR
+upper_bound=q2+1.5*IQR
+outliers=df[(df['INCOME']<lower_bound) | (df['INCOME'] > upper_bound)]
+print("Outliers in 'Income' column : ")
+print(f'{outliers}',end='')
