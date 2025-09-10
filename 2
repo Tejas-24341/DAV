@@ -1,0 +1,60 @@
+import pandas as pd
+import numpy as np
+df=pd.read_csv('D2.csv')
+df.head() 
+
+def missing_values(df):
+    df['Age'].fillna(df['Age'].mean(),inplace=True)
+    df['CITY'].fillna('Unkown',inplace=True)
+    return df
+df=missing_values(df)
+print(df.isnull().sum())
+df
+
+print(f"Number of rows before removing duplicates:{len(df)}")
+print(f"\n{df}")
+ 
+def remove_duplicates(df):
+    df=df.copy()
+    df=df.drop_duplicates()
+    return df
+df=remove_duplicates(df)
+
+print(f"\nNumber of rows after removing duplicates:{len(df)}")
+df
+
+def standardize_gender(df):
+    gender_map={'M':'MALE','F':'FEMALE'}
+    df['GENDER']=df['GENDER'].replace(gender_map)
+    return df
+df=standardize_gender(df)
+df
+
+print("Original DataFrame:")
+print(df)
+
+def group_age(df):
+    df=df.copy()
+    if 'Age' in df.columns:
+        bins=[0,18,30,40,50,np.inf]
+        labels=['0-17','18-29','30-39','40-49','50+']
+        df['Age_Group']=pd.cut(df['Age'],bins=bins,labels=labels,right=False)
+    return df
+
+df=group_age(df)
+print("\nDataFrame after grouping age:")
+df
+
+print("Original DataFrame:")
+print(df)
+
+def city_to_dummies(df):
+    df=df.copy()
+    if 'CITY' in df.columns:
+        dummies=pd.get_dummies(df['CITY'],prefix='CITY')
+        df=pd.concat([df,dummies],axis=1)
+    return df
+
+df=city_to_dummies(df)
+print("\nDataFrame after converting city to dummie variables:")
+df
